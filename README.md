@@ -25,7 +25,7 @@ Warning*](https://store.steampowered.com/app/2881650/Content_Warning/).
 
 1. Clonar el repositorio
 2. Abir visual studio code
-3. `npm install` o `pnpm install`
+3. `pnpm install` (requiere Node 20.19+ o 22.12+)
 
 ## Licencia
 

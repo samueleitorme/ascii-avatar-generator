@@ -1,4 +1,6 @@
-<script setup></script>
+<script setup>
+import { IconBrandGithub } from "@tabler/icons-vue";
+</script>
 
 <template>
   <header class="container">
@@ -9,7 +11,7 @@
       <ul>
         <li>
           <a href="https://github.com/samueleitorme/ascii-avatar-generator" target="_blank" class="contrast"
-            ><i class="ti ti-brand-github"></i> Github</a
+            ><IconBrandGithub class="icon" aria-hidden="true" /> Github</a
           >
         </li>
       </ul>

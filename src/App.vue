@@ -1,5 +1,18 @@
 <script setup>
 import { ref } from "vue";
+import {
+  IconAxisX,
+  IconAxisY,
+  IconColorPicker,
+  IconDownload,
+  IconLego,
+  IconMinus,
+  IconPalette,
+  IconPlus,
+  IconRestore,
+  IconRotate2,
+  IconRotateClockwise2,
+} from "@tabler/icons-vue";
 import ColorButton from "./components/ColorButton.vue";
 import Demos from "./components/Demos.vue";
 import Footer from "./components/Footer.vue";
@@ -89,11 +102,11 @@ const descargarImagen = () => {
           <div class="grid">
             <button class="secondary outline" role="button" @click="reset">
               Reiniciar
-              <i class="ti ti-restore"></i>
+              <IconRestore class="icon" aria-hidden="true" />
             </button>
             <button role="button" @click="descargarImagen()">
               Descargar
-              <i class="ti ti-download"></i>
+              <IconDownload class="icon" aria-hidden="true" />
             </button>
           </div>
         </footer>
@@ -112,7 +125,7 @@ const descargarImagen = () => {
           <div>
             <!-- ASCII -->
             <label
-              ><i class="ti ti-lego"></i> Emoji ascii
+              ><IconLego class="icon" aria-hidden="true" /> Emoji ascii
               <input
                 type="text"
                 maxlength="3"
@@ -125,10 +138,10 @@ const descargarImagen = () => {
               <div class="grid" style="margin-bottom: 0.75rem">
                 <!-- FONT SIZE -->
                 <button @click="add" :disabled="size >= 10">
-                  <i class="ti ti-plus"></i>
+                  <IconPlus class="icon" aria-hidden="true" />
                 </button>
                 <button @click="subtract" :disabled="size <= 5">
-                  <i class="ti ti-minus"></i>
+                  <IconMinus class="icon" aria-hidden="true" />
                 </button>
               </div>
               <div class="grid">
@@ -139,7 +152,7 @@ const descargarImagen = () => {
                   aria-label="rotar sentido antihorario"
                   :disabled="rotation <= 0"
                 >
-                  <i class="ti ti-rotate-2"></i>
+                  <IconRotate2 class="icon" aria-hidden="true" />
                 </button>
                 <button
                   @click="rotateClockWise"
@@ -147,7 +160,7 @@ const descargarImagen = () => {
                   aria-label="rotar sentido horario"
                   :disabled="rotation >= 360"
                 >
-                  <i class="ti ti-rotate-clockwise-2"></i>
+                  <IconRotateClockwise2 class="icon" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -157,7 +170,7 @@ const descargarImagen = () => {
             <!-- COLOR -->
             <div>
               <div>
-                <p><i class="ti ti-palette"></i> Colores</p>
+                <p><IconPalette class="icon" aria-hidden="true" /> Colores</p>
                 <div class="grid div_colores">
                   <ColorButton
                     color="fcc602"
@@ -204,7 +217,7 @@ const descargarImagen = () => {
                 </div>
               </div>
               <label @click="mostarColor">
-                <i class="ti ti-color-picker"></i>
+                <IconColorPicker class="icon" aria-hidden="true" />
                 Color personalizado 
                 <input type="color" v-model="color" />
               </label>
@@ -215,12 +228,12 @@ const descargarImagen = () => {
         <div class="grid">
           <div>
             <label
-              ><i class="ti ti-axis-x"></i>
+              ><IconAxisX class="icon" aria-hidden="true" />
               <span class="mono">X: {{ transformX }}</span>
               <input type="range" max="50" min="-50" v-model="transformX" />
             </label>
             <label>
-              <i class="ti ti-axis-y"></i>
+              <IconAxisY class="icon" aria-hidden="true" />
               <span class="mono">Y: {{ transformY }}</span>
               <input type="range" max="50" min="-50" v-model="transformY" />
             </label>
