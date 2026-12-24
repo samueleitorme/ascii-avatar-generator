@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-mono: "Space Mono", ui-monospace, monospace;
+  --color-noche: #111;
+  /* El color del avatar tiñe toda la página; App.vue define ambas variables. */
+  --color-fondo: var(--fondo);
+  --color-tinta: var(--tinta);
+}
+
+@layer base {
+  button:not(:disabled),
+  input[type="color"],
+  input[type="range"] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--tinta);
+    outline-offset: 3px;
+  }
+}
+
+@utility boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding-inline: 1rem;
+  border: 3px solid var(--tinta);
+  font-weight: 700;
+
+  &:active {
+    translate: 0 2px;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+@utility boton-lleno {
+  background: var(--tinta);
+  color: var(--fondo);
+}
+
+/* Sobre la barra oscura, el foco siempre es blanco. */
+@utility barra {
+  background: var(--color-noche);
+  color: #fff;
+
+  & :focus-visible {
+    outline-color: #fff;
+  }
+}
