@@ -1,18 +1,12 @@
-<script setup></script>
-
 <template>
-  <footer class="container">
-    <hr />
-    <p>
-      Hecho por
-      <a
-        href="https://github.com/samueleitorme"
-        class="secondary"
-        target="_blank"
-        >@samueleitorme</a
-      >
-    </p>
+  <footer>
+    Hecho por
+    <a
+      href="https://github.com/samueleitorme"
+      target="_blank"
+      rel="noopener"
+      class="font-bold underline underline-offset-4"
+      >@samueleitorme</a
+    >
   </footer>
 </template>
-
-<style scoped></style>

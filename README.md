@@ -17,15 +17,20 @@ Warning*](https://store.steampowered.com/app/2881650/Content_Warning/).
 
 ## Características
 
-- Interfaz sencilla e intuitiva.
-- Controles para una mejor personalización.
-- Exportación a png.
+- Dieciséis caras de ejemplo, o escribe la tuya.
+- Color, tamaño, giro y posición a tu gusto. Toda la página toma el color del avatar.
+- Botón «Al azar» para cuando falte inspiración.
+- Colección de hasta ocho avatares, guardada en tu navegador.
+- Descarga en PNG o SVG, o copia la imagen al portapapeles.
+
+Hecho con Vue 3, Vite y Tailwind CSS.
 
 ## Instalación para desarrollo
 
 1. Clonar el repositorio
 2. Abir visual studio code
 3. `pnpm install` (requiere Node 20.19+ o 22.12+)
+4. `pnpm dev`
 
 ## Licencia
 

@@ -1,7 +1,8 @@
 import { createApp } from "vue";
 import App from "./App.vue";
 
-import "@picocss/pico/css/pico.blue.min.css";
-import "./assets/icons.css";
+import "@fontsource/space-mono/latin-400.css";
+import "@fontsource/space-mono/latin-700.css";
+import "./assets/main.css";
 
 createApp(App).mount("#app");

@@ -1,6 +1,0 @@
-/* Los iconos SVG se comportan como texto: heredan tamaño y alineación. */
-.icon {
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.125em;
-}

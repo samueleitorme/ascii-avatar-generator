@@ -9,13 +9,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@picocss/pico": "^2.1.1",
+    "@fontsource/space-mono": "^5.3.1",
     "@tabler/icons-vue": "^3.61.0",
-    "html2canvas": "^1.4.1",
     "vue": "^3.5.48"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-vue": "^6.1.2",
+    "tailwindcss": "^4.3.5",
     "vite": "^8.4.6"
   },
   "packageManager": "pnpm@10.28.0",

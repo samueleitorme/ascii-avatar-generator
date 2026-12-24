@@ -1,304 +1,228 @@
 <script setup>
-import { ref } from "vue";
+import { computed, reactive, ref } from "vue";
 import {
-  IconAxisX,
-  IconAxisY,
-  IconColorPicker,
-  IconDownload,
-  IconLego,
   IconMinus,
-  IconPalette,
   IconPlus,
-  IconRestore,
   IconRotate2,
   IconRotateClockwise2,
 } from "@tabler/icons-vue";
-import ColorButton from "./components/ColorButton.vue";
-import Demos from "./components/Demos.vue";
 import Footer from "./components/Footer.vue";
 import Header from "./components/Header.vue";
-import { useHtmlToImage } from "./composables/useHtmlToImage";
+import Visor from "./components/Visor.vue";
+import { MAX_COLECCION, useColeccion } from "./composables/useColeccion";
+import {
+  AVATAR_INICIAL,
+  CARAS,
+  COLORES,
+  DESPLAZAMIENTO_MAX,
+  PASO_TAMANO,
+  TAMANO_MAX,
+  TAMANO_MIN,
+  tintaPara,
+} from "./lib/avatar";
+import { crearPng, crearSvg, descargar } from "./lib/exportar";
 
-// REFS
-const ascii = ref("=)");
-const color = ref("#b2e8d2");
-const size = ref(7);
-const rotation = ref(90);
-const transformX = ref(0);
-const transformY = ref(0);
+const avatar = reactive({ ...AVATAR_INICIAL });
+const mensaje = ref("listo");
+const { coleccion, contiene, agregar, quitar } = useColeccion();
 
-// Funciones
-const add = () => {
-  size.value++;
-};
-const subtract = () => {
-  size.value--;
-};
+const guardado = computed(() => contiene(avatar));
+const tema = computed(() => ({
+  "--fondo": avatar.color,
+  "--tinta": tintaPara(avatar.color),
+}));
 
-const rotateClockWise = () => {
-  rotation.value += 90 % 360;
-};
-const rotateAntiClockWise = () => {
-  rotation.value -= 90 % 360;
-};
+function cambiar(cambios, aviso) {
+  Object.assign(avatar, cambios);
+  mensaje.value = aviso;
+}
 
-const setColor = (colorHexCode) => {
-  color.value = colorHexCode;
-};
+const escalar = (paso) =>
+  cambiar(
+    { tamano: Math.min(TAMANO_MAX, Math.max(TAMANO_MIN, avatar.tamano + paso)) },
+    paso > 0 ? "más grande" : "más pequeña"
+  );
+const girar = (grados) =>
+  cambiar({ rotacion: avatar.rotacion + grados }, "girada");
+const elegirCara = ({ cara, rotacion }) =>
+  cambiar({ cara, rotacion }, `cara ${cara}`);
+const reiniciar = () => cambiar(AVATAR_INICIAL, "reiniciado");
 
-const setAsciiFace = (face) => {
-  console.log("Nueva cabeza: ", face);
-  ascii.value = face;
-};
+// Al azar, pero nunca la misma cara ni el mismo color dos veces seguidas.
+const alguno = (lista) => lista[Math.floor(Math.random() * lista.length)];
+function alAzar() {
+  const { cara, rotacion } = alguno(CARAS.filter((c) => c.cara !== avatar.cara));
+  const { hex } = alguno(COLORES.filter((c) => c.hex !== avatar.color));
+  cambiar({ cara, rotacion, color: hex, x: 0, y: 0 }, "cara al azar");
+}
 
-const reset = () => {
-  ascii.value = "=)";
-  color.value = "#b2e8d2";
-  size.value = 5;
-  rotation.value = 90;
-  transformX.value = 0;
-  transformY.value = 0;
-};
+function alternarGuardado() {
+  if (guardado.value) {
+    quitar(avatar);
+    mensaje.value = "quitado de tu colección";
+  } else if (coleccion.value.length >= MAX_COLECCION) {
+    mensaje.value = "colección llena: quita uno antes";
+  } else {
+    mensaje.value = agregar(avatar)
+      ? "guardado en tu colección"
+      : "guardado solo hasta que cierres la página";
+  }
+}
 
-// Descargar Imagen
-const avatar = ref(null);
-const { generarImagen } = useHtmlToImage();
+async function bajar(crear, nombre) {
+  try {
+    descargar(await crear(avatar), nombre);
+    mensaje.value = `${nombre} descargado`;
+  } catch (error) {
+    console.error(error);
+    mensaje.value = "no se pudo descargar";
+  }
+}
 
-const descargarImagen = () => {
-  console.log("Generando imagen...");
-  generarImagen(avatar.value)
-    .then((imagen) => {
-      const enlace = document.createElement("a");
-      enlace.href = imagen;
-      enlace.download = "avatar.png";
-      enlace.click();
-    })
-    .catch((error) => console.log(error));
-};
+async function copiar() {
+  try {
+    // Safari exige recibir la promesa, no la imagen ya creada.
+    await navigator.clipboard.write([
+      new ClipboardItem({ "image/png": crearPng(avatar) }),
+    ]);
+    mensaje.value = "imagen copiada";
+  } catch (error) {
+    console.error(error);
+    mensaje.value = "tu navegador no deja copiar la imagen";
+  }
+}
 </script>
 
 <template>
-  <Header />
-  <main class="container">
-    <div id="avatar_page" class="container grid">
-      <!-- AVATAR -->
-      <article>
-        <header>
-          <hgroup>
-            <h2>Avatar</h2>
-            <p>Vista previa</p>
-          </hgroup>
-        </header>
-        <div class="avatar__father" ref="avatar">
-          <div class="avatar" :style="`background-color: ${color}`">
-            <span
-              :style="`font-size: ${size}rem; rotate: ${rotation}deg; transform:translate(${transformX}px, ${transformY}px);`"
-              style="transition: all 150ms ease"
-              >{{ ascii }}</span
-            >
-          </div>
-        </div>
-        <footer>
-          <div class="grid">
-            <button class="secondary outline" role="button" @click="reset">
-              Reiniciar
-              <IconRestore class="icon" aria-hidden="true" />
-            </button>
-            <button role="button" @click="descargarImagen()">
-              Descargar
-              <IconDownload class="icon" aria-hidden="true" />
-            </button>
-          </div>
-        </footer>
-      </article>
-      <!-- CONTROLES -->
-      <article>
-        <header>
-          <hgroup>
-            <h2>Personalización </h2>
-            <p>Hazlo a tu estilo</p>
-          </hgroup>
-        </header>
+  <div
+    class="flex min-h-screen flex-col gap-4 bg-fondo p-4 font-mono text-tinta transition-colors duration-200 motion-reduce:transition-none sm:gap-5 sm:p-7"
+    :style="tema"
+  >
+    <Header :mensaje="mensaje" />
 
-        <div class="grid">
-          <!-- Izquierda -->
-          <div>
-            <!-- ASCII -->
-            <label
-              ><IconLego class="icon" aria-hidden="true" /> Emoji ascii
-              <input
-                type="text"
-                maxlength="3"
-                placeholder="u.u, =), xD..."
-                v-model="ascii"
-              />
-            </label>
-            <!-- BOTONES-->
-            <div>
-              <div class="grid" style="margin-bottom: 0.75rem">
-                <!-- FONT SIZE -->
-                <button @click="add" :disabled="size >= 10">
-                  <IconPlus class="icon" aria-hidden="true" />
-                </button>
-                <button @click="subtract" :disabled="size <= 5">
-                  <IconMinus class="icon" aria-hidden="true" />
-                </button>
-              </div>
-              <div class="grid">
-                <!-- ROTATION -->
-                <button
-                  @click="rotateAntiClockWise"
-                  class="secondary"
-                  aria-label="rotar sentido antihorario"
-                  :disabled="rotation <= 0"
-                >
-                  <IconRotate2 class="icon" aria-hidden="true" />
-                </button>
-                <button
-                  @click="rotateClockWise"
-                  class="secondary"
-                  aria-label="rotar sentido horario"
-                  :disabled="rotation >= 360"
-                >
-                  <IconRotateClockwise2 class="icon" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          </div>
-          <!-- Derecha -->
-          <div>
-            <!-- COLOR -->
-            <div>
-              <div>
-                <p><IconPalette class="icon" aria-hidden="true" /> Colores</p>
-                <div class="grid div_colores">
-                  <ColorButton
-                    color="fcc602"
-                    @click="setColor('#fcc602')"
-                    data-tooltip="Amarillo Oro"
-                  />
-                  <ColorButton
-                    color="fa944e"
-                    @click="setColor('#fa944e')"
-                    data-tooltip="Naranja"
-                  />
-                  <ColorButton
-                    color="ff6662"
-                    @click="setColor('#ff6662')"
-                    data-tooltip="Rojo"
-                  />
-                  <ColorButton
-                    color="ff90ee"
-                    @click="setColor('#ff90ee')"
-                    data-tooltip="Rosa"
-                  />
-                </div>
-                <div class="grid div_colores">
-                  <ColorButton
-                    color="4ca9fd"
-                    @click="setColor('#4ca9fd')"
-                    data-tooltip="Azul"
-                  />
-                  <ColorButton
-                    color="8ff2d7"
-                    @click="setColor('#8ff2d7')"
-                    data-tooltip="Verde azulado"
-                  />
-                  <ColorButton
-                    color="9be43a"
-                    @click="setColor('#9be43a')"
-                    data-tooltip="Verde"
-                  />
-                  <ColorButton
-                    color="ad8fff"
-                    @click="setColor('#ad8fff')"
-                    data-tooltip="Morado"
-                  />
-                </div>
-              </div>
-              <label @click="mostarColor">
-                <IconColorPicker class="icon" aria-hidden="true" />
-                Color personalizado 
-                <input type="color" v-model="color" />
-              </label>
-            </div>
-          </div>
+    <main class="flex flex-1 flex-col gap-4 sm:gap-5">
+      <Visor
+        :avatar="avatar"
+        :coleccion="coleccion"
+        @recuperar="(a) => cambiar(a, 'recuperado de tu colección')"
+      />
+
+      <!-- CARAS -->
+      <div
+        role="group"
+        aria-label="Caras de ejemplo"
+        class="grid grid-cols-4 gap-2.5 sm:grid-cols-8 2xl:grid-cols-16"
+      >
+        <button
+          v-for="opcion in CARAS"
+          :key="opcion.cara"
+          type="button"
+          class="boton px-0 text-lg"
+          :class="{ 'boton-lleno': opcion.cara === avatar.cara }"
+          :aria-pressed="opcion.cara === avatar.cara"
+          @click="elegirCara(opcion)"
+        >
+          {{ opcion.cara }}
+        </button>
+      </div>
+
+      <!-- CARA, COLOR Y POSICIÓN -->
+      <div class="barra flex flex-wrap items-center justify-between gap-x-8 gap-y-4 px-5 py-4">
+        <label class="flex items-center gap-3">
+          Tu cara
+          <input
+            v-model="avatar.cara"
+            type="text"
+            maxlength="3"
+            autocomplete="off"
+            spellcheck="false"
+            class="h-11 w-24 bg-white text-center text-xl font-bold text-noche"
+          />
+        </label>
+
+        <div role="group" aria-label="Colores" class="flex flex-wrap gap-3.5">
+          <button
+            v-for="{ nombre, hex } in COLORES"
+            :key="hex"
+            type="button"
+            class="size-11 rounded-full"
+            :class="{ 'ring-3 ring-white ring-offset-3 ring-offset-noche': hex === avatar.color }"
+            :style="{ backgroundColor: hex }"
+            :title="nombre"
+            :aria-label="nombre"
+            :aria-pressed="hex === avatar.color"
+            @click="cambiar({ color: hex }, nombre.toLowerCase())"
+          ></button>
         </div>
-        <hr />
-        <div class="grid">
-          <div>
-            <label
-              ><IconAxisX class="icon" aria-hidden="true" />
-              <span class="mono">X: {{ transformX }}</span>
-              <input type="range" max="50" min="-50" v-model="transformX" />
-            </label>
-            <label>
-              <IconAxisY class="icon" aria-hidden="true" />
-              <span class="mono">Y: {{ transformY }}</span>
-              <input type="range" max="50" min="-50" v-model="transformY" />
-            </label>
-          </div>
+
+        <label class="flex items-center gap-3">
+          Otro color
+          <input v-model="avatar.color" type="color" class="h-11 w-14" />
+        </label>
+
+        <div class="flex flex-1 basis-72 flex-wrap gap-x-6 gap-y-2">
+          <label
+            v-for="eje in ['x', 'y']"
+            :key="eje"
+            class="flex min-h-11 flex-1 basis-40 items-center gap-3"
+          >
+            <span class="w-16 whitespace-nowrap">{{ eje.toUpperCase() }}: {{ avatar[eje] }}</span>
+            <input
+              v-model.number="avatar[eje]"
+              type="range"
+              :min="-DESPLAZAMIENTO_MAX"
+              :max="DESPLAZAMIENTO_MAX"
+              class="h-11 min-w-0 flex-1 accent-white"
+            />
+          </label>
         </div>
-      </article>
-    </div>
-    <article>
-      <header>
-        <hgroup>
-          <h2>¿Poco inspirado?</h2>
-          <p>Haz clic para asignar tu nueva cara</p>
-        </hgroup>
-      </header>
-      <Demos @setAsciiFace="setAsciiFace" />
-    </article>
-  </main>
-  <Footer />
+      </div>
+
+      <!-- ACCIONES -->
+      <div class="flex flex-wrap justify-between gap-2.5">
+        <div class="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:flex-auto">
+          <button
+            type="button"
+            class="boton"
+            aria-label="Reducir"
+            :disabled="avatar.tamano <= TAMANO_MIN"
+            @click="escalar(-PASO_TAMANO)"
+          >
+            <IconMinus :size="20" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            class="boton"
+            aria-label="Ampliar"
+            :disabled="avatar.tamano >= TAMANO_MAX"
+            @click="escalar(PASO_TAMANO)"
+          >
+            <IconPlus :size="20" aria-hidden="true" />
+          </button>
+          <button type="button" class="boton" aria-label="Girar a la izquierda" @click="girar(-90)">
+            <IconRotate2 :size="20" aria-hidden="true" />
+          </button>
+          <button type="button" class="boton" aria-label="Girar a la derecha" @click="girar(90)">
+            <IconRotateClockwise2 :size="20" aria-hidden="true" />
+          </button>
+          <button type="button" class="boton" @click="alAzar">Al azar</button>
+          <button type="button" class="boton" @click="alternarGuardado">
+            {{ guardado ? "Quitar" : "Guardar" }}
+          </button>
+          <button type="button" class="boton" @click="reiniciar">Reiniciar</button>
+        </div>
+        <div class="flex flex-wrap gap-2.5 max-sm:w-full max-sm:*:flex-auto">
+          <button type="button" class="boton" @click="copiar">Copiar</button>
+          <button type="button" class="boton" @click="bajar(crearSvg, 'avatar.svg')">
+            Bajar SVG
+          </button>
+          <button type="button" class="boton boton-lleno" @click="bajar(crearPng, 'avatar.png')">
+            Bajar PNG
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <Footer />
+  </div>
 </template>
-
-<style scoped>
-div.avatar__father {
-  /* display: grid;
-  place-items: center; */
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-flow: column nowrap;
-}
-div.avatar {
-  border-radius: 99rem;
-  border: 0.5rem solid #1e1e1e;
-  display: grid;
-  height: 20rem;
-  width: 20rem;
-  place-items: center;
-  user-select: none;
-
-  transition-duration: 300ms;
-  transition-property: all;
-  transition-timing-function: ease-in-out;
-  transition-delay: 100ms;
-
-  span {
-    color: black;
-    display: inline-block;
-    font-family: "Consolas";
-    font-weight: bold;
-    text-align: center;
-    vertical-align: middle;
-  }
-}
-
-@media (width <= 768px) {
-  div.div_colores {
-    display: flex;
-    flex-flow: row nowrap;
-    justify-content: center;
-    align-items: center;
-  }
-}
-span.mono {
-  font-family: "Consolas", monospace;
-  font-weight: normal;
-  margin-left: 0.5rem;
-}
-</style>
