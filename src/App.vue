@@ -7,6 +7,7 @@ import {
   IconRotateClockwise2,
 } from "@tabler/icons-vue";
 import Footer from "./components/Footer.vue";
+import Guia from "./components/Guia.vue";
 import Header from "./components/Header.vue";
 import Visor from "./components/Visor.vue";
 import { MAX_COLECCION, useColeccion } from "./composables/useColeccion";
@@ -222,6 +223,8 @@ async function copiar() {
         </div>
       </div>
     </main>
+
+    <Guia />
 
     <Footer />
   </div>

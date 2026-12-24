@@ -1,4 +1,4 @@
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import {
   DESPLAZAMIENTO_MAX,
   TAMANO_MAX,
@@ -35,7 +35,12 @@ const huella = ({ cara, color, tamano, rotacion, x, y }) =>
   JSON.stringify([cara, color, tamano, vuelta(rotacion), x, y]);
 
 export function useColeccion() {
-  const coleccion = ref(leer());
+  const coleccion = ref([]);
+
+  // Se lee al montar porque la página se genera antes, sin navegador.
+  onMounted(() => {
+    coleccion.value = leer();
+  });
 
   // Devuelve false si el navegador no deja guardar (por ejemplo, en privado).
   function escribir(lista) {
