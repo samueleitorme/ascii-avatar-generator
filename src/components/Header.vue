@@ -6,7 +6,7 @@ defineProps({ mensaje: { type: String, required: true } });
 
 <template>
   <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 font-bold">
-    <h1 class="text-2xl">Avatar ASCII</h1>
+    <h1 class="text-xl sm:text-2xl">Generador de avatar ASCII</h1>
     <div class="flex flex-wrap items-center gap-x-6">
       <p role="status" class="flex items-center gap-2.5">
         <span
